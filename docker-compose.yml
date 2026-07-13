@@ -1,0 +1,22 @@
+services:
+  scheduler:
+    build: .
+    command: taskgrid-scheduler
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080'"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  worker:
+    build: .
+    command: taskgrid-worker
+    environment:
+      SCHEDULER_HOST: scheduler
+    depends_on:
+      scheduler:
+        condition: service_healthy
+    deploy:
+      replicas: 3
